@@ -12,3 +12,4 @@ class Company(db.Model):
     status=db.Column(db.String(20),default="pending")
 
 
+

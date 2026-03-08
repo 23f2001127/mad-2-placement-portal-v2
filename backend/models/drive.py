@@ -15,3 +15,4 @@ class Drive(db.Model):
     applications=db.relationship('Application',backref='drive',lazy=True)
 
 
+

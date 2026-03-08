@@ -15,3 +15,4 @@ class Student(db.Model):
     applications=db.relationship('Application',backref='student',lazy=True)
 
 
+

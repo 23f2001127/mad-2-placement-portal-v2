@@ -10,3 +10,4 @@ class Placement(db.Model):
     joining_date=db.Column(db.Date,nullable=False)
 
 
+
