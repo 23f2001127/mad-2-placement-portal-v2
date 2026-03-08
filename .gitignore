@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+*.sqlite3
+instance/
+.env
+node_modules/
+dist/
+.vscode/
+.idea/
+redis_dump.rdb
+celerybeat-schedule
+instance/
+*.db

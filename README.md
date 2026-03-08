@@ -1,0 +1,8 @@
+# Fischel - Placement Portal Application
+
+Fischel is a web-based Placement Portal developed as part of the 
+Modern Application Development II course.
+
+- Milestone 0 ---> Status: Complete ---> Progress: 5%
+- Milestone 1 ---> Status: Complete ---> Progress: 20%
+- Milestone 2 ---> Status: Complete ---> Progress: 30%
