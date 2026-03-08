@@ -8,6 +8,7 @@ from models import db
 from models.user import User
 from routes.auth import auth_bp
 from routes.admin import admin_bp
+from routes.company import company_bp
 
 # Initialising Flask Application
 # We specify static and template folders to match your new structure
@@ -17,6 +18,7 @@ CORS(app) # Enable Cross-Origin Resource Sharing
 # Registering Blueprints
 app.register_blueprint(auth_bp, url_prefix='/auth')
 app.register_blueprint(admin_bp, url_prefix='/admin')
+app.register_blueprint(company_bp, url_prefix='/company')
 
 # Configuring database
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///placement_portal.db'
