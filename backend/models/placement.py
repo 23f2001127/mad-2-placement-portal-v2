@@ -11,3 +11,4 @@ class Placement(db.Model):
 
 
 
+
