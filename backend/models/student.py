@@ -13,3 +13,4 @@ class Student(db.Model):
     resume=db.Column(db.String(200),nullable=True)
     status=db.Column(db.String(20),default="active")
     applications=db.relationship('Application',backref='student',lazy=True)
+

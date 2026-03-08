@@ -13,3 +13,4 @@ class Drive(db.Model):
     description=db.Column(db.Text,nullable=True)
     status=db.Column(db.String(20),default="pending")
     applications=db.relationship('Application',backref='drive',lazy=True)
+
