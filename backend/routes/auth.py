@@ -107,3 +107,4 @@ def get_user_from_token():
     except Exception as e:
         return None, str(e)
 
+

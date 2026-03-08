@@ -12,3 +12,4 @@ class User(db.Model):
     student=db.relationship('Student',backref='user',uselist=False)
     company=db.relationship('Company',backref='user',uselist=False)
 
+

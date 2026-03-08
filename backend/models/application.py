@@ -8,3 +8,4 @@ class Application(db.Model):
     date_applied=db.Column(db.Date,nullable=False)
     status=db.Column(db.String(20),default="applied")
 
+
