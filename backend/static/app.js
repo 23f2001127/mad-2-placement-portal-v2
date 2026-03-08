@@ -389,6 +389,150 @@ const CompanyDashboard = {
     mounted() { this.fetchDashboard(); }
 };
 
+const StudentDashboard = {
+    data() {
+        return {
+            student: { name: '', id: null, stats: { active_drives: 0, applied_jobs: 0 }, profile: {} },
+            drives: [],
+            applications: [],
+            currentView: 'default', // 'default', 'browse', 'status', 'profile'
+            message: '',
+            isError: false
+        }
+    },
+    template: `
+    <div class="container-fluid pt-5 text-white">
+        <div class="position-absolute top-0 end-0 p-3" style="z-index: 1050;">
+            <button @click="logout" class="btn btn-danger btn-sm px-4 fw-bold shadow">Logout</button>
+        </div>
+
+        <div v-if="currentView === 'default'" class="text-center vh-100 d-flex flex-column justify-content-center">
+            <h1 class="display-3 fw-bold mb-4">Welcome {{ student.name }}!</h1>
+            
+            <div class="d-flex justify-content-center gap-4 bg-dark p-3 rounded border border-secondary mb-5 shadow mx-auto">
+                <span>Active Job Postings: <strong>{{ student.stats.active_drives }}</strong></span> |
+                <span>Jobs Applied: <strong>{{ student.stats.applied_jobs }}</strong></span>
+            </div>
+
+            <div class="d-flex justify-content-center gap-3">
+                <button @click="loadAllDrives" class="btn btn-outline-info px-4">View All Placement Drives</button>
+                <button @click="loadApplicationStatus" class="btn btn-outline-info px-4">View Application Status</button>
+                <button @click="currentView = 'profile'" class="btn btn-outline-info px-4">Update Profile</button>
+            </div>
+        </div>
+
+        <div v-if="currentView === 'browse'" class="p-4 mt-4">
+            <div class="d-flex justify-content-between mb-4">
+                <h2>Placement Drives</h2>
+                <button @click="currentView = 'default'" class="btn btn-secondary btn-sm">Back</button>
+            </div>
+            <table class="table table-dark table-hover border-secondary">
+                <thead>
+                    <tr><th>Company</th><th>Job Title</th><th>Salary</th><th>Status</th><th>Action</th></tr>
+                </thead>
+                <tbody>
+                    <tr v-for="d in drives" :key="d.id">
+                        <td>{{ d.company_name }}</td>
+                        <td>{{ d.title }}</td>
+                        <td>{{ d.salary }} LPA</td>
+                        <td>
+                            <span :class="['badge', d.status === 'approved' ? 'bg-success' : 'bg-danger']">
+                                {{ d.status === 'approved' ? 'Active' : 'Closed' }}
+                            </span>
+                        </td>
+                        <td>
+                            <button v-if="d.status === 'approved'" @click="apply(d.id)" class="btn btn-primary btn-sm">Apply Now</button>
+                            <span v-else class="text-muted small">Closed</span>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div v-if="currentView === 'status'" class="p-4 mt-4">
+            <div class="d-flex justify-content-between mb-4">
+                <h2>My Applications</h2>
+                <button @click="currentView = 'default'" class="btn btn-secondary btn-sm">Back</button>
+            </div>
+            <table class="table table-dark border-secondary">
+                <thead>
+                    <tr><th>Job Posting</th><th>Company</th><th>Status</th><th>Details</th></tr>
+                </thead>
+                <tbody>
+                    <tr v-for="a in applications" :key="a.id">
+                        <td>{{ a.job_title }}</td>
+                        <td>{{ a.company_name }}</td>
+                        <td><span class="badge bg-info">{{ a.status }}</span></td>
+                        <td>
+                            <div v-if="a.status === 'rejected' && a.feedback" class="small text-warning">Feedback: {{ a.feedback }}</div>
+                            <div v-if="a.status === 'interview scheduled'" class="small text-info">Schedule: {{ a.interview_schedule }}</div>
+                            <div v-if="a.status === 'offered' || a.status === 'placed'">
+                                <button class="btn btn-success btn-sm me-1">Download Document</button>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div v-if="currentView === 'profile'" class="card p-4 shadow mx-auto mt-5" style="max-width: 600px;">
+            <div class="d-flex justify-content-between mb-4">
+                <h3>Update Your Profile</h3>
+                <button @click="currentView = 'default'" class="btn btn-sm btn-secondary">Back</button>
+            </div>
+            <div v-if="message" :class="['alert', isError ? 'alert-danger' : 'alert-success']">{{ message }}</div>
+            <form @submit.prevent="updateProfile">
+                <div class="mb-3"><label>Course</label><input v-model="student.profile.course" class="form-control bg-dark text-white border-secondary"></div>
+                <div class="mb-3"><label>Department</label><input v-model="student.profile.department" class="form-control bg-dark text-white border-secondary"></div>
+                <div class="mb-3"><label>CGPA</label><input v-model="student.profile.cgpa" type="number" step="0.01" class="form-control bg-dark text-white border-secondary"></div>
+                <div class="mb-3"><label>Skills</label><input v-model="student.profile.skills" class="form-control bg-dark text-white border-secondary"></div>
+                <button class="btn btn-primary w-100 fw-bold">Save Changes</button>
+            </form>
+        </div>
+    </div>`,
+    methods: {
+        async fetchDashboard() {
+            const token = localStorage.getItem('token');
+            const payload = JSON.parse(atob(token.split('.')[1]));
+            const userId = payload.sub || payload.user_id;
+            const res = await fetch('/student/dashboard-data/' + userId);
+            const data = await res.json();
+            this.student = data;
+        },
+        async loadAllDrives() {
+            const res = await fetch('/admin/drives');
+            const data = await res.json();
+            this.drives = [...data.approved]; // Only show active/approved drives
+            this.currentView = 'browse';
+        },
+        async loadApplicationStatus() {
+            const res = await fetch('/student/my-applications/' + this.student.student_id);
+            this.applications = await res.json();
+            this.currentView = 'status';
+        },
+        async apply(driveId) {
+            const res = await fetch('/student/apply/' + driveId, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ student_id: this.student.student_id })
+            });
+            const data = await res.json();
+            alert(data.message);
+            this.fetchDashboard(); // Refresh stats
+        },
+        async updateProfile() {
+            const res = await fetch('/student/update-profile/' + this.student.student_id, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(this.student.profile)
+            });
+            if (res.ok) { this.message = "Profile updated!"; setTimeout(() => this.message = '', 2000); }
+        },
+        logout() { localStorage.clear(); this.$router.push('/login'); }
+    },
+    mounted() { this.fetchDashboard(); }
+};
+
 // --- 2. ROUTER & APP SETUP ---
 
 const routes = [
@@ -398,7 +542,7 @@ const routes = [
     { path: '/register/company', component: RegisterCompany },
     { path: '/admin-dashboard', component: AdminDashboard },
     { path: '/company-dashboard', component: CompanyDashboard },
-    { path: '/student-dashboard', component: { template: '<div class="text-white p-5"><h1>Student Dashboard</h1></div>' } }
+    { path: '/student-dashboard', component: StudentDashboard }
 ];
 
 const router = VueRouter.createRouter({ history: VueRouter.createWebHashHistory(), routes });

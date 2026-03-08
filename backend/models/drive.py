@@ -1,5 +1,6 @@
-# Database for Placement Drives
+# --- drive.py ---
 from . import db
+
 class Drive(db.Model):
     __tablename__='drives'
     id=db.Column(db.Integer,primary_key=True)
@@ -12,8 +13,6 @@ class Drive(db.Model):
     deadline=db.Column(db.Date,nullable=False)
     description=db.Column(db.Text,nullable=True)
     status=db.Column(db.String(20),default="pending")
-    applications=db.relationship('Application',backref='drive',lazy=True)
-
-
-
-
+    
+    # REMOVED: applications relationship
+    # You can still access applications via: drive_instance.all_applications
