@@ -1,10 +1,12 @@
 from flask import Blueprint, jsonify, request
 from models import db, Company, Drive, Application, Student
 from datetime import datetime
+from app import cache # Imports the Redis cache
 
 company_bp = Blueprint('company', __name__)
 
 @company_bp.route('/dashboard-data/<int:user_id>', methods=['GET'])
+@cache.cached(timeout=120, query_string=True) # Cache based on user_id
 def get_dashboard_data(user_id):
     company = Company.query.filter_by(user_id=user_id).first_or_404()
     drives = Drive.query.filter_by(company_id=company.id).all()
@@ -22,7 +24,6 @@ def get_dashboard_data(user_id):
 @company_bp.route('/create-drive', methods=['POST'])
 def create_drive():
     data = request.get_json()
-    # Converts frontend date string to Python date object
     deadline_date = datetime.strptime(data['deadline'], '%Y-%m-%d').date()
     new_drive = Drive(
         company_id=data['company_id'], title=data['title'], salary=data['salary'],
@@ -32,28 +33,29 @@ def create_drive():
     )
     db.session.add(new_drive)
     db.session.commit()
+    cache.clear() # Cache Refresh Policy
     return jsonify({"message": "Drive posted successfully!"}), 201
 
 @company_bp.route('/my-drives/<int:company_id>', methods=['GET'])
+@cache.cached(timeout=120, query_string=True)
 def get_my_drives(company_id):
     drives = Drive.query.filter_by(company_id=company_id).all()
     return jsonify([{
         "id": d.id, 
         "title": d.title, 
         "status": d.status, 
-        # SAFE: Use .isoformat() only if date exists
         "deadline": d.deadline.isoformat() if d.deadline else None,
         "applicants_count": len(d.all_applications)
     } for d in drives]), 200
 
 @company_bp.route('/drive-applicants/<int:drive_id>', methods=['GET'])
+@cache.cached(timeout=120, query_string=True)
 def get_drive_applicants(drive_id): 
     apps = Application.query.filter_by(job_id=drive_id).all()
     return jsonify([{
         "id": a.id, "name": a.student.user.name, "cgpa": a.student.cgpa, 
         "exp": a.student.experience, "resume": a.student.resume,
         "skills": a.student.skills, "status": a.status, "email": a.student.user.email,
-        # SAFE: Added string conversion for interview date
         "interview_schedule": a.interview_schedule.isoformat() if a.interview_schedule else None
     } for a in apps]), 200
 
@@ -66,17 +68,16 @@ def application_action(app_id):
     if 'feedback' in data: 
         app.feedback = data['feedback']
         
-    # Parses "YYYY-MM-DD" from frontend into a Python Date object
     if 'schedule' in data and data['schedule']:
         try:
             app.interview_schedule = datetime.strptime(data['schedule'], '%Y-%m-%d').date()
         except ValueError:
-            app.interview_schedule = None # Fallback if empty or invalid
+            app.interview_schedule = None 
     else:
-        # Important: explicitly set to None if no date is provided
         app.interview_schedule = None
             
     db.session.commit()
+    cache.clear() # Cache Refresh Policy
     return jsonify({"message": "Status updated"}), 200
 
 @company_bp.route('/drive/close/<int:drive_id>', methods=['POST'])
@@ -84,9 +85,9 @@ def close_drive(drive_id):
     drive = Drive.query.get_or_404(drive_id)
     drive.status = 'closed'
     db.session.commit()
+    cache.clear() # Cache Refresh Policy
     return jsonify({"message": "Drive closed"}), 200
 
-# --- CSV EXPORT SECTION ---
 import os
 from flask import current_app
 from celery.result import AsyncResult

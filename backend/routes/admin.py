@@ -5,10 +5,12 @@ from models.student import Student
 from models.company import Company
 from models.drive import Drive
 from models.application import Application
+from app import cache # Imports the Redis cache
 
 admin_bp = Blueprint('admin', __name__)
 
 @admin_bp.route('/stats', methods=['GET'])
+@cache.cached(timeout=120) # Cache Expiry Policy
 def get_stats():
     return jsonify({
         "total_students": Student.query.count(),
@@ -18,6 +20,7 @@ def get_stats():
     }), 200
 
 @admin_bp.route('/companies', methods=['GET'])
+@cache.cached(timeout=120) # Caches Company Search
 def get_companies():
     all_companies = db.session.query(Company, User).join(User, Company.user_id == User.id).all()
     pending, approved, blacklisted = [], [], []
@@ -35,6 +38,7 @@ def get_companies():
     return jsonify({"pending": pending, "approved": approved, "blacklisted": blacklisted}), 200
 
 @admin_bp.route('/drives', methods=['GET'])
+@cache.cached(timeout=120) # Caches Job Listings
 def get_drives():
     all_drives = Drive.query.all()
     pending, active, past = [], [], []
@@ -45,15 +49,15 @@ def get_drives():
             "status": d.status, "desc": d.description, "exp": d.experience_required,
             "skills": d.skills_required
         }
-        if d.status == 'pending': pending.append(data) # Requirement 3
+        if d.status == 'pending': pending.append(data) 
         elif d.status == 'approved': active.append(data)
         else: past.append(data)
     return jsonify({"pending": pending, "approved": active, "blacklisted": past}), 200
 
 @admin_bp.route('/students', methods=['GET'])
+@cache.cached(timeout=120) # Caches Student Search
 def get_students():
     students = db.session.query(Student, User).join(User, Student.user_id == User.id).all()
-    # Requirement 4: email field included
     return jsonify([{
         "id": s.id, "name": u.name, "email": u.email, "course": s.course,
         "dept": s.department, "cgpa": s.cgpa, "active": u.active,
@@ -61,7 +65,7 @@ def get_students():
     } for s, u in students]), 200
 
 @admin_bp.route('/student/history/<int:student_id>', methods=['GET'])
-def get_student_history(student_id): # Requirement 5
+def get_student_history(student_id): 
     apps = Application.query.filter_by(student_id=student_id).all()
     return jsonify([{
         "title": a.drive.title, "company": a.drive.company.name, 
@@ -69,6 +73,7 @@ def get_student_history(student_id): # Requirement 5
     } for a in apps]), 200
 
 @admin_bp.route('/applications', methods=['GET'])
+@cache.cached(timeout=120)
 def get_all_applications():
     apps = Application.query.all()
     return jsonify([{
@@ -77,10 +82,11 @@ def get_all_applications():
     } for a in apps]), 200
 
 @admin_bp.route('/application/cancel/<int:app_id>', methods=['POST'])
-def cancel_application(app_id): # Requirement 6
+def cancel_application(app_id): 
     app = Application.query.get_or_404(app_id)
     app.status = 'cancelled by admin'
     db.session.commit()
+    cache.clear() # Cache Refresh Policy
     return jsonify({"message": "Application cancelled globally"}), 200
 
 @admin_bp.route('/company/action/<int:company_id>', methods=['POST'])
@@ -93,6 +99,7 @@ def company_action(company_id):
     elif action == 'blacklist': user.active = False
     elif action == 'activate': user.active, company.status = True, 'approved'
     db.session.commit()
+    cache.clear() # Cache Refresh Policy
     return jsonify({"message": "Success"}), 200
 
 @admin_bp.route('/drive/action/<int:drive_id>', methods=['POST'])
@@ -103,6 +110,7 @@ def admin_drive_action(drive_id):
     elif action == 'reject': db.session.delete(drive)
     elif action == 'blacklist': drive.status = 'closed'
     db.session.commit()
+    cache.clear() # Cache Refresh Policy
     return jsonify({"message": "Success"}), 200
 
 @admin_bp.route('/student/action/<int:student_id>', methods=['POST'])
@@ -113,4 +121,5 @@ def student_action(student_id):
     user = User.query.get(student.user_id)
     user.active = (action == 'activate')
     db.session.commit()
+    cache.clear() # Cache Refresh Policy
     return jsonify({"message": "Success"}), 200

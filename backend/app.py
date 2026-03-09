@@ -17,6 +17,18 @@ from models.placement import Placement
 app = Flask(__name__, static_folder='static', template_folder='templates')
 CORS(app)
 
+from flask_caching import Cache
+
+# Configure Cache
+cache_config = {
+    "DEBUG": True,          # Keep this True for now to see cache logs
+    "CACHE_TYPE": "RedisCache",
+    "CACHE_REDIS_URL": "redis://localhost:6379/0",
+    "CACHE_DEFAULT_TIMEOUT": 300 # 300 seconds = 5 minutes
+}
+
+cache = Cache(app, config=cache_config)
+
 # --- FOLDER CONFIGURATION ---
 UPLOAD_FOLDER = os.path.join(app.root_path, 'uploads/resumes')
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
