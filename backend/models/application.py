@@ -12,7 +12,7 @@ class Application(db.Model):
     
     status = db.Column(db.String(30), default="applied")
     feedback = db.Column(db.Text, nullable=True)
-    interview_schedule = db.Column(db.String(200), nullable=True)
+    interview_schedule = db.Column(db.Date, nullable=True)
     offer_letter_path = db.Column(db.String(255), nullable=True)
 
     # These two lines create the bidirectional mapping for everyone

@@ -11,3 +11,12 @@ redis_dump.rdb
 celerybeat-schedule
 instance/
 *.db
+venv/
+*.egg-info/
+venv/
+__pycache__/
+instance/
+static/uploads/resumes/*
+static/downloads/*
+celerybeat-schedule
+.DS_Store

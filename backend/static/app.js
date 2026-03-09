@@ -267,14 +267,15 @@ const AdminDashboard = {
 const CompanyDashboard = {
     data() {
         return {
-            company: { name: '', status: '', id: null }, stats: { job_postings: 0, applications: 0, shortlisted: 0, placed: 0 },
+            company: { name: '', status: '', id: null, company_id: null }, 
+            stats: { job_postings: 0, applications: 0, shortlisted: 0, placed: 0 },
             drives: [], applicants: [], selectedDrive: null, currentView: 'default',
             newDrive: {title:'', salary:'', cgpa_requirement:0, experience:0, skills:'', deadline:'', description:''}
         }
     },
     template: `
     <div class="container-fluid pt-5 text-white">
-        <div class="position-absolute top-0 end-0 p-3" style="z-index: 1050;"><button @click="logout" class="btn btn-danger btn-sm shadow">Logout</button></div>
+        <div class="position-absolute top-0 end-0 p-3" style="z-index: 1050;"><button @click="logout" class="btn btn-danger btn-sm px-4 fw-bold shadow">Logout</button></div>
 
         <div v-if="company.status === 'pending'" class="text-center vh-100 d-flex flex-column justify-content-center">
             <div class="card p-5 mx-auto border-warning shadow-lg" style="max-width: 600px;">
@@ -291,6 +292,7 @@ const CompanyDashboard = {
                 </div>
                 <div class="d-flex justify-content-center gap-3">
                     <button @click="loadDrives" class="btn btn-outline-info px-4 fw-bold">Manage Job Postings</button>
+                    <button @click="exportCSV" class="btn btn-warning px-4 fw-bold text-dark shadow">Export Recruitment Data (CSV)</button>
                     <button @click="currentView = 'post'" class="btn btn-outline-info px-4 fw-bold">Post Placement Drive</button>
                 </div>
             </div>
@@ -305,9 +307,14 @@ const CompanyDashboard = {
                         <td><span class="badge bg-secondary">{{a.status}}</span></td>
                         <td>
                             <button v-if="a.status==='applied'" @click="updateApp(a.id, 'shortlisted')" class="btn btn-primary btn-sm me-1">Shortlist</button>
-                            <button v-if="a.status==='shortlisted'" @click="scheduleInt(a.id)" class="btn btn-info btn-sm me-1">Schedule</button>
+                            
+                            <div v-if="a.status==='shortlisted'" class="d-flex flex-column gap-1">
+                                <input type="date" v-model="a.tempDate" class="form-control form-control-sm bg-dark text-white border-secondary" required>
+                                <button @click="scheduleInt(a.id, a.tempDate)" class="btn btn-info btn-sm">Set Date</button>
+                            </div>
+
                             <button v-if="a.status==='interview'" @click="updateApp(a.id, 'offered')" class="btn btn-success btn-sm me-1">Offer</button>
-                            <button v-if="a.status!=='rejected' && a.status!=='placed' && a.status!=='cancelled by admin'" @click="rejectApp(a.id)" class="btn btn-danger btn-sm">Reject</button>
+                            <button v-if="a.status!=='rejected' && a.status!=='placed' && a.status!=='cancelled by admin' && a.status!=='shortlisted'" @click="rejectApp(a.id)" class="btn btn-danger btn-sm mt-1">Reject</button>
                         </td>
                     </tr></tbody>
                  </table>
@@ -349,7 +356,9 @@ const CompanyDashboard = {
         async fetchDashboard() { 
             const p = JSON.parse(atob(localStorage.getItem('token').split('.')[1]));
             const res = await fetch('/company/dashboard-data/' + (p.sub || p.user_id));
-            const data = await res.json(); this.company = data; this.stats = data.stats;
+            const data = await res.json(); 
+            this.company = data; 
+            this.stats = data.stats;
         },
         async loadDrives() { const res = await fetch('/company/my-drives/'+this.company.company_id); this.drives = await res.json(); this.currentView = 'manage'; },
         async viewApplicants(drive) { this.selectedDrive = drive; const res = await fetch('/company/drive-applicants/'+drive.id); this.applicants = await res.json(); this.currentView = 'details'; },
@@ -359,9 +368,55 @@ const CompanyDashboard = {
             this.fetchDashboard(); 
         },
         async rejectApp(id) { const f = prompt("Reason for rejection:"); if(f) this.updateApp(id, 'rejected', f); },
-        async scheduleInt(id) { const s = prompt("Interview date/time:"); if(s) this.updateApp(id, 'interview', '', s); },
+        
+        // NEW: Handles the date passed from the calendar picker
+        async scheduleInt(id, selectedDate) { 
+            if(!selectedDate) {
+                alert("Please select a date from the calendar!");
+                return;
+            }
+            this.updateApp(id, 'interview', '', selectedDate); 
+        },
+
         async closeJob(id) { await fetch('/company/drive/close/'+id, {method:'POST'}); this.loadDrives(); },
         async handlePostDrive() { await fetch('/company/create-drive', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({...this.newDrive, company_id:this.company.company_id})}); this.currentView = 'default'; this.fetchDashboard(); },
+        
+        async exportCSV() {
+            try {
+                const res = await fetch('/company/export-csv/' + this.company.company_id, { method: 'POST' });
+                const data = await res.json();
+                alert(data.message); 
+                
+                const checkInterval = setInterval(async () => {
+                    const statusRes = await fetch('/company/export-status/' + data.task_id);
+                    const statusData = await statusRes.json();
+                    
+                    if (statusData.status === 'completed') {
+                        clearInterval(checkInterval);
+                        alert("Company recruitment data export complete! Your download is starting.");
+                        const fileUrl = '/static/downloads/export_company_' + this.company.company_id + '.csv';
+                        const fileRes = await fetch(fileUrl);
+                        
+                        if (fileRes.ok) {
+                            const blob = await fileRes.blob();
+                            const downloadUrl = window.URL.createObjectURL(blob);
+                            const link = document.createElement('a');
+                            link.href = downloadUrl;
+                            link.download = 'Company_Recruitment_History.csv'; 
+                            document.body.appendChild(link);
+                            link.click();
+                            document.body.removeChild(link);
+                            window.URL.revokeObjectURL(downloadUrl);
+                        }
+                    } else if (statusData.status === 'failed') {
+                        clearInterval(checkInterval);
+                        alert("The background export job failed. Please contact the administrator.");
+                    }
+                }, 2000);
+            } catch (error) {
+                alert("Connection failed. Ensure the server and Celery worker are running.");
+            }
+        },
         logout() { localStorage.clear(); this.$router.push('/login'); }
     },
     mounted() { this.fetchDashboard(); }
@@ -383,22 +438,26 @@ const StudentDashboard = {
     },
     template: `
     <div class="container-fluid pt-5 text-white">
-        <div class="position-absolute top-0 end-0 p-3"><button @click="logout" class="btn btn-danger btn-sm shadow">Logout</button></div>
+        <div class="position-absolute top-0 end-0 p-3 no-print"><button @click="logout" class="btn btn-danger btn-sm shadow">Logout</button></div>
 
-        <div v-if="dummyDoc" class="vh-100 d-flex align-items-center justify-content-center position-fixed top-0 start-0 w-100" style="background:rgba(0,0,0,0.95); z-index:2000;">
-            <div class="card p-5 text-center text-white border-light shadow-lg" style="max-width: 600px;">
-                <h2 class="text-success fw-bold mb-3">{{dummyDoc.title}}</h2>
-                <hr class="border-secondary">
+        <div v-if="dummyDoc" class="vh-100 d-flex flex-column align-items-center justify-content-center position-fixed top-0 start-0 w-100" style="background:rgba(0,0,0,0.95); z-index:2000;">
+            <div id="printable-area" class="card p-5 text-center text-white border-light shadow-lg" style="max-width: 600px;">
+                <div class="mb-4">
+                    <h2 class="text-success fw-bold">{{dummyDoc.title}}</h2>
+                    <hr class="border-secondary">
+                </div>
                 <p class="h5 mt-3 text-white">Dear <strong>{{student.name}}</strong>,</p>
                 <p class="my-4 text-white">{{dummyDoc.msg}}</p>
+                
                 <div class="bg-dark p-3 rounded border border-secondary mb-4 text-start">
                     <p class="mb-1 text-white"><strong>Company:</strong> {{dummyDoc.company}}</p>
                     <p class="mb-1 text-white"><strong>Position:</strong> {{dummyDoc.job}}</p>
                     <p class="mb-0 text-white"><strong>Package:</strong> {{dummyDoc.salary}} LPA</p>
                 </div>
-                <div class="d-flex gap-3 justify-content-center">
-                    <button @click="dummyDoc = null" class="btn btn-secondary px-4 fw-bold">Close</button>
-                    <button @click="downloadPDF" class="btn btn-success px-4 fw-bold">Download PDF</button>
+                
+                <div class="no-print mt-4 d-flex gap-3 justify-content-center">
+                    <button @click="dummyDoc = null" class="btn btn-secondary px-4 fw-bold shadow">Close</button>
+                    <button @click="downloadPDF" class="btn btn-success px-4 fw-bold shadow">Download PDF</button>
                 </div>
             </div>
         </div>
@@ -460,7 +519,13 @@ const StudentDashboard = {
         </div>
 
         <div v-if="currentView === 'profile'" class="card p-4 mx-auto mt-5 shadow" style="max-width: 650px;">
-            <div class="d-flex justify-content-between mb-4"><h3 class="text-white">Update Profile & Resume</h3><button @click="currentView='default'" class="btn btn-secondary btn-sm">Back</button></div>
+            <div class="d-flex justify-content-between mb-4">
+                <h3 class="text-white">Update Profile & Resume</h3>
+                <div>
+                    <button @click="exportCSV" class="btn btn-warning btn-sm me-2 fw-bold text-dark">Export History (CSV)</button>
+                    <button @click="currentView='default'" class="btn btn-secondary btn-sm">Back</button>
+                </div>
+            </div>
             <form @submit.prevent="saveProfile">
                 <div class="row">
                     <div class="col-md-6 mb-2 text-white"><label>Full Name</label><input v-model="student.name" class="form-control bg-dark text-white border-secondary"></div>
@@ -511,9 +576,54 @@ const StudentDashboard = {
         },
         viewDoc(title, msg, app) { this.dummyDoc = { title, msg, job: app.job_title, company: app.company_name, salary: app.salary }; },
         
-        // FIX 3: Added Method to correctly trigger browser PDF save/print
         downloadPDF() {
             window.print();
+        },
+
+        // NEW: Celery Async Task Trigger and Polling for CSV Export (Blob Method)
+        async exportCSV() {
+            try {
+                // 1. Tell Flask to trigger the Celery job
+                const res = await fetch('/student/export-csv/' + this.student.student_id, { method: 'POST' });
+                const data = await res.json();
+                
+                alert(data.message); 
+                
+                // 2. Poll the server every 2 seconds to check the Celery task status
+                const checkInterval = setInterval(async () => {
+                    const statusRes = await fetch('/student/export-status/' + data.task_id);
+                    const statusData = await statusRes.json();
+                    
+                    if (statusData.status === 'completed') {
+                        clearInterval(checkInterval); // Stop polling
+                        alert("Batch job complete! Downloading your CSV...");
+                        
+                        // 3. FOOLPROOF BLOB DOWNLOAD
+                        const fileUrl = '/static/downloads/export_student_' + this.student.student_id + '.csv';
+                        const fileRes = await fetch(fileUrl);
+                        
+                        if (fileRes.ok) {
+                            const blob = await fileRes.blob();
+                            const downloadUrl = window.URL.createObjectURL(blob);
+                            const link = document.createElement('a');
+                            link.href = downloadUrl;
+                            link.download = 'My_Placement_History.csv'; 
+                            document.body.appendChild(link);
+                            link.click();
+                            document.body.removeChild(link);
+                            window.URL.revokeObjectURL(downloadUrl); // Clean up memory
+                        } else {
+                            alert("Error: File was generated but couldn't be fetched from the server.");
+                        }
+
+                    } else if (statusData.status === 'failed') {
+                        clearInterval(checkInterval); // Stop polling
+                        alert("CSV Export failed. Please try again.");
+                    }
+                }, 2000);
+            } catch (error) {
+                alert("Error connecting to the server.");
+            }
         },
         
         async respondOffer(id, accept) { await fetch('/student/offer-response/'+id, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({accept})}); this.loadStatus(); },

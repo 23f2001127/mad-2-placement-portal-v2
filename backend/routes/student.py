@@ -72,12 +72,19 @@ def update_profile(student_id):
     return jsonify({"message": "Profile updated!"}), 200
 
 @student_bp.route('/my-applications/<int:student_id>', methods=['GET'])
-def get_my_apps(student_id): # Requirement 9: Sent extensive details
+def get_my_apps(student_id):
     apps = Application.query.filter_by(student_id=student_id).all()
     return jsonify([{
-        "id": a.id, "job_title": a.drive.title, "company_name": a.drive.company.name,
-        "salary": a.drive.salary, "cgpa": a.drive.cgpa_requirement, "exp": a.drive.experience_required, "skills": a.drive.skills_required, "desc": a.drive.description,
-        "status": a.status, "feedback": a.feedback, "interview_schedule": a.interview_schedule
+        "id": a.id,
+        "job_title": a.drive.title,
+        "company_name": a.drive.company.name,
+        "status": a.status,
+        "desc": a.drive.description,
+        "salary": a.drive.salary,
+        "skills": a.drive.skills_required,
+        "feedback": a.feedback,
+        # Safely handle the Date or None
+        "interview_schedule": a.interview_schedule.isoformat() if a.interview_schedule else None 
     } for a in apps]), 200
 
 @student_bp.route('/offer-response/<int:app_id>', methods=['POST'])
@@ -87,3 +94,32 @@ def offer_response(app_id):
     app.status = 'placed' if data.get('accept') else 'rejected'
     db.session.commit()
     return jsonify({"message": "Response recorded"}), 200
+
+from celery.result import AsyncResult
+from tasks import export_student_csv
+
+@student_bp.route('/export-csv/<int:student_id>', methods=['POST'])
+def trigger_csv_export(student_id):
+    # Define where the file will be saved
+    filename = f"export_student_{student_id}.csv"
+    filepath = os.path.join(current_app.config['CSV_FOLDER'], filename)
+    
+    # .delay() is the Celery magic command. It sends the job to Redis in the background!
+    task = export_student_csv.delay(student_id, filepath)
+    
+    return jsonify({
+        "message": "Export started! You will be alerted when it's ready.", 
+        "task_id": task.id
+    }), 202
+
+@student_bp.route('/export-status/<task_id>', methods=['GET'])
+def get_export_status(task_id):
+    # Ask Celery for the status of this specific task
+    task_result = AsyncResult(task_id)
+    
+    if task_result.state == 'SUCCESS':
+        return jsonify({"status": "completed", "message": task_result.result}), 200
+    elif task_result.state == 'FAILURE':
+        return jsonify({"status": "failed"}), 500
+    else:
+        return jsonify({"status": "pending"}), 202

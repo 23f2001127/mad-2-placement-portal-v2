@@ -10,4 +10,4 @@ Modern Application Development II course.
 - Milestone 4 ---> Status: Complete ---> Progress: 60%
 - Milestone 5 ---> Status: Complete ---> Progress: 73%
 - Milestone 6 ---> Status: Complete ---> Progress: 85%
-
+- Milestone 7 ---> Status: Complete ---> Progress: 95%
