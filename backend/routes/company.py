@@ -1,7 +1,5 @@
 from flask import Blueprint, jsonify, request
-from models import db
-from models.company import Company
-from models.drive import Drive
+from models import db, Company, Drive, Application, Student
 from datetime import datetime
 
 company_bp = Blueprint('company', __name__)
@@ -10,56 +8,61 @@ company_bp = Blueprint('company', __name__)
 def get_dashboard_data(user_id):
     company = Company.query.filter_by(user_id=user_id).first_or_404()
     drives = Drive.query.filter_by(company_id=company.id).all()
-    
-    # Statistics Calculation
-    stats = {
-        "job_postings": len(drives),
-        "applications": 0, # Placeholder for Milestone 5
-        "shortlisted": 0,  # Placeholder for Milestone 5
-        "placed": 0        # Placeholder for Milestone 5
-    }
-    
+    drive_ids = [d.id for d in drives]
     return jsonify({
-        "company_id": company.id,
-        "name": company.name,
-        "status": company.status,
-        "stats": stats
+        "company_id": company.id, "name": company.name, "status": company.status,
+        "stats": {
+            "job_postings": len(drives),
+            "applications": Application.query.filter(Application.job_id.in_(drive_ids)).count(),
+            "shortlisted": Application.query.filter(Application.job_id.in_(drive_ids), Application.status == 'shortlisted').count(),
+            "placed": Application.query.filter(Application.job_id.in_(drive_ids), Application.status == 'placed').count()
+        }
     }), 200
 
 @company_bp.route('/create-drive', methods=['POST'])
 def create_drive():
     data = request.get_json()
     deadline_date = datetime.strptime(data['deadline'], '%Y-%m-%d').date()
-
     new_drive = Drive(
-        company_id=data['company_id'],
-        title=data['title'],
-        salary=data['salary'],
-        cgpa_requirement=data['cgpa_requirement'],
-        experience_required=data.get('experience', 0),
-        skills_required=data['skills'],
-        deadline=deadline_date,
-        description=data.get('description', ''),
-        status='pending' # Gatekeeping for Admin review
+        company_id=data['company_id'], title=data['title'], salary=data['salary'],
+        cgpa_requirement=data['cgpa_requirement'], experience_required=data.get('experience', 0),
+        skills_required=data['skills'], deadline=deadline_date,
+        description=data.get('description', ''), status='pending'
     )
-    
     db.session.add(new_drive)
     db.session.commit()
     return jsonify({"message": "Drive posted successfully!"}), 201
 
 @company_bp.route('/my-drives/<int:company_id>', methods=['GET'])
 def get_my_drives(company_id):
-    # Fetch all drives belonging to this company
     drives = Drive.query.filter_by(company_id=company_id).all()
-    drive_list = []
-    
-    for d in drives:
-        drive_list.append({
-            "id": d.id,
-            "title": d.title,
-            "status": d.status,
-            "deadline": str(d.deadline),
-            "applicants": 0  # Placeholder for Milestone 5
-        })
-    
-    return jsonify(drive_list), 200
+    return jsonify([{
+        "id": d.id, "title": d.title, "status": d.status, "deadline": str(d.deadline),
+        "applicants_count": len(d.all_applications)
+    } for d in drives]), 200
+
+@company_bp.route('/drive-applicants/<int:drive_id>', methods=['GET'])
+def get_drive_applicants(drive_id): # Requirement 7
+    apps = Application.query.filter_by(job_id=drive_id).all()
+    return jsonify([{
+        "id": a.id, "name": a.student.user.name, "cgpa": a.student.cgpa, 
+        "exp": a.student.experience, "resume": a.student.resume,
+        "skills": a.student.skills, "status": a.status, "email": a.student.user.email
+    } for a in apps]), 200
+
+@company_bp.route('/application/action/<int:app_id>', methods=['POST'])
+def application_action(app_id):
+    data = request.get_json()
+    app = Application.query.get_or_404(app_id)
+    app.status = data.get('status')
+    if 'feedback' in data: app.feedback = data['feedback']
+    if 'schedule' in data: app.interview_schedule = data['schedule']
+    db.session.commit()
+    return jsonify({"message": "Status updated"}), 200
+
+@company_bp.route('/drive/close/<int:drive_id>', methods=['POST'])
+def close_drive(drive_id):
+    drive = Drive.query.get_or_404(drive_id)
+    drive.status = 'closed'
+    db.session.commit()
+    return jsonify({"message": "Drive closed"}), 200

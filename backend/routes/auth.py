@@ -1,4 +1,3 @@
-# --- auth.py ---
 from flask import Blueprint, request, jsonify, current_app
 from werkzeug.security import check_password_hash, generate_password_hash
 import jwt
@@ -29,7 +28,6 @@ def login():
         if company_profile and company_profile.status != 'approved':
             return jsonify({"message": "Your company profile is pending admin approval."}), 403 
 
-    # FIXED: Changed 'user_id' to 'sub' to match standard JWT and app.js decoding
     token = jwt.encode({
         'sub': user.id, 
         'role': user.role,
@@ -57,7 +55,7 @@ def register_student():
         role='student'
     )
     db.session.add(new_user)
-    db.session.flush() # Get user.id for relationship
+    db.session.flush()
     
     new_student = Student(
         user_id=new_user.id,
@@ -65,7 +63,8 @@ def register_student():
         department=data.get('department'),
         graduation_year=data.get('graduation_year'),
         cgpa=data.get('cgpa'),
-        skills=data.get('skills')
+        skills=data.get('skills'),
+        experience=0
     )
     db.session.add(new_student)
     db.session.commit()

@@ -11,7 +11,3 @@ redis_dump.rdb
 celerybeat-schedule
 instance/
 *.db
-
-
-
-
