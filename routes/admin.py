@@ -1,3 +1,4 @@
+from extensions import cache
 from flask import Blueprint, jsonify, request
 from models import db
 from models.user import User
@@ -5,7 +6,7 @@ from models.student import Student
 from models.company import Company
 from models.drive import Drive
 from models.application import Application
-from app import cache # Imports the Redis cache
+ # Imports the Redis cache
 
 admin_bp = Blueprint('admin', __name__)
 

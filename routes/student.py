@@ -1,9 +1,10 @@
+from extensions import cache
 import os
 from flask import Blueprint, jsonify, request, current_app
 from werkzeug.utils import secure_filename
 from models import db, Student, Drive, User, Application
 from datetime import datetime
-from app import cache # Imports the Redis cache
+
 
 student_bp = Blueprint('student', __name__)
 

@@ -292,8 +292,8 @@ const CompanyDashboard = {
                 </div>
                 <div class="d-flex justify-content-center gap-3">
                     <button @click="loadDrives" class="btn btn-outline-info px-4 fw-bold">Manage Job Postings</button>
-                    <button @click="exportCSV" class="btn btn-warning px-4 fw-bold text-dark shadow">Export Recruitment Data (CSV)</button>
                     <button @click="currentView = 'post'" class="btn btn-outline-info px-4 fw-bold">Post Placement Drive</button>
+                    <button @click="exportCSV" class="btn btn-outline-info px-4 fw-bold">Export Recruitment Data (CSV)</button>
                 </div>
             </div>
 
@@ -369,7 +369,6 @@ const CompanyDashboard = {
         },
         async rejectApp(id) { const f = prompt("Reason for rejection:"); if(f) this.updateApp(id, 'rejected', f); },
         
-        // NEW: Handles the date passed from the calendar picker
         async scheduleInt(id, selectedDate) { 
             if(!selectedDate) {
                 alert("Please select a date from the calendar!");
@@ -470,6 +469,7 @@ const StudentDashboard = {
             <div class="d-flex justify-content-center gap-3">
                 <button @click="loadDrives" class="btn btn-outline-info px-4 fw-bold">Browse Drives</button>
                 <button @click="loadStatus" class="btn btn-outline-info px-4 fw-bold">My Status</button>
+                <button @click="exportCSV" class="btn btn-outline-info px-4 fw-bold">Export History (CSV)</button>
                 <button @click="currentView = 'profile'" class="btn btn-outline-info px-4 fw-bold">Update Profile</button>
             </div>
         </div>
@@ -522,7 +522,6 @@ const StudentDashboard = {
             <div class="d-flex justify-content-between mb-4">
                 <h3 class="text-white">Update Profile & Resume</h3>
                 <div>
-                    <button @click="exportCSV" class="btn btn-warning btn-sm me-2 fw-bold text-dark">Export History (CSV)</button>
                     <button @click="currentView='default'" class="btn btn-secondary btn-sm">Back</button>
                 </div>
             </div>
@@ -580,25 +579,21 @@ const StudentDashboard = {
             window.print();
         },
 
-        // NEW: Celery Async Task Trigger and Polling for CSV Export (Blob Method)
         async exportCSV() {
             try {
-                // 1. Tell Flask to trigger the Celery job
                 const res = await fetch('/student/export-csv/' + this.student.student_id, { method: 'POST' });
                 const data = await res.json();
                 
                 alert(data.message); 
                 
-                // 2. Poll the server every 2 seconds to check the Celery task status
                 const checkInterval = setInterval(async () => {
                     const statusRes = await fetch('/student/export-status/' + data.task_id);
                     const statusData = await statusRes.json();
                     
                     if (statusData.status === 'completed') {
-                        clearInterval(checkInterval); // Stop polling
+                        clearInterval(checkInterval); 
                         alert("Batch job complete! Downloading your CSV...");
                         
-                        // 3. FOOLPROOF BLOB DOWNLOAD
                         const fileUrl = '/static/downloads/export_student_' + this.student.student_id + '.csv';
                         const fileRes = await fetch(fileUrl);
                         
@@ -611,13 +606,13 @@ const StudentDashboard = {
                             document.body.appendChild(link);
                             link.click();
                             document.body.removeChild(link);
-                            window.URL.revokeObjectURL(downloadUrl); // Clean up memory
+                            window.URL.revokeObjectURL(downloadUrl); 
                         } else {
                             alert("Error: File was generated but couldn't be fetched from the server.");
                         }
 
                     } else if (statusData.status === 'failed') {
-                        clearInterval(checkInterval); // Stop polling
+                        clearInterval(checkInterval); 
                         alert("CSV Export failed. Please try again.");
                     }
                 }, 2000);

@@ -6,28 +6,24 @@ from celery import Celery
 from celery.schedules import crontab
 from flask_mail import Mail
 
+# NEW: Import the cache from our neutral file
+from extensions import cache 
+
 from models import db
 from models.user import User
-from models.student import Student
-from models.company import Company
-from models.drive import Drive
-from models.application import Application 
-from models.placement import Placement
+# ... (rest of your models)
 
 app = Flask(__name__, static_folder='static', template_folder='templates')
 CORS(app)
 
-from flask_caching import Cache
-
-# Configure Cache
+# Initialize the cache with the app
 cache_config = {
-    "DEBUG": True,          # Keep this True for now to see cache logs
+    "DEBUG": True,
     "CACHE_TYPE": "RedisCache",
     "CACHE_REDIS_URL": "redis://localhost:6379/0",
-    "CACHE_DEFAULT_TIMEOUT": 300 # 300 seconds = 5 minutes
+    "CACHE_DEFAULT_TIMEOUT": 300 
 }
-
-cache = Cache(app, config=cache_config)
+cache.init_app(app, config=cache_config)
 
 # --- FOLDER CONFIGURATION ---
 UPLOAD_FOLDER = os.path.join(app.root_path, 'uploads/resumes')
@@ -40,7 +36,6 @@ app.config['CSV_FOLDER'] = CSV_FOLDER
 
 # --- DATABASE CONFIGURATION ---
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
-# Note: Ensure the 'instance' folder exists or use a direct path
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///' + os.path.join(BASE_DIR, 'instance', 'placement_portal.db')
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 app.config["SECRET_KEY"] = "placementportal_secret_key"
@@ -55,16 +50,14 @@ app.config['MAIL_DEFAULT_SENDER'] = 'antareep576@gmail.com'
 
 mail = Mail(app)
 
-# --- CELERY & REDIS CONFIGURATION (MODERN FORMAT) ---
+# --- CELERY & REDIS CONFIGURATION ---
 app.config['broker_url'] = 'redis://localhost:6379/0'
 app.config['result_backend'] = 'redis://localhost:6379/0'
-# Optional: also common to set timezone to avoid warnings
 app.config['timezone'] = 'Asia/Kolkata' 
 
 db.init_app(app)
 
 def make_celery(app):
-    # Use the lowercase 'broker_url' key here
     celery = Celery(app.import_name, broker=app.config['broker_url'])
     celery.conf.update(app.config)
     
@@ -90,7 +83,7 @@ def make_celery(app):
 
 celery = make_celery(app)
 
-# --- ROUTES & BLUEPRINTS (MOVED TO BOTTOM TO PREVENT ASSERTION ERROR) ---
+# --- ROUTES & BLUEPRINTS ---
 
 @app.route('/')
 def index():
@@ -104,7 +97,7 @@ def uploaded_file(filename):
 def download_csv(filename):
     return send_from_directory(app.config['CSV_FOLDER'], filename, as_attachment=True)
 
-# Important: Import tasks and Blueprints here so they don't trigger double-registration
+# Important: Import tasks and Blueprints after cache is initialized
 import tasks 
 from routes.auth import auth_bp
 from routes.admin import admin_bp

@@ -1,7 +1,8 @@
+from extensions import cache
 from flask import Blueprint, jsonify, request
 from models import db, Company, Drive, Application, Student
 from datetime import datetime
-from app import cache # Imports the Redis cache
+
 
 company_bp = Blueprint('company', __name__)
 
