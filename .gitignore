@@ -20,3 +20,4 @@ static/uploads/resumes/*
 static/downloads/*
 celerybeat-schedule
 .DS_Store
+uploads/
