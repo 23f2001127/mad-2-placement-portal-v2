@@ -12,3 +12,4 @@ class Company(db.Model):
     approved=db.Column(db.Boolean,default=False)
     drives=db.relationship('Drive',backref='company',lazy=True)
     status=db.Column(db.String(20),default="pending")
+

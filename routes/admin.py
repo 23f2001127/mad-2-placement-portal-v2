@@ -150,3 +150,4 @@ def student_action(student_id):
     db.session.commit()
     cache.clear()
     return jsonify({"message": "Success"}), 200
+

@@ -15,3 +15,4 @@ class Application(db.Model):
     offer_letter_path=db.Column(db.String(255),nullable=True)
     student=db.relationship('Student',backref='my_applications')
     drive=db.relationship('Drive',backref='all_applications')
+

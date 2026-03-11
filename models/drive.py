@@ -14,3 +14,4 @@ class Drive(db.Model):
     deadline=db.Column(db.Date,nullable=False)
     description=db.Column(db.Text,nullable=True)
     status=db.Column(db.String(20),default="pending")
+

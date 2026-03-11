@@ -13,3 +13,4 @@ class User(db.Model):
     active=db.Column(db.Boolean,default=True)
     student=db.relationship('Student',backref='user',uselist=False)
     company=db.relationship('Company',backref='user',uselist=False)
+

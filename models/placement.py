@@ -10,3 +10,4 @@ class Placement(db.Model):
     position=db.Column(db.String(100),nullable=False)
     salary=db.Column(db.Integer,nullable=False)
     joining_date=db.Column(db.Date,nullable=False)
+

@@ -1,0 +1,50 @@
+openapi: 3.0.0
+info:
+  title: Placement Portal API
+  version: 1.0.0
+  description: API documentation for Placement Portal Application V2
+
+paths:
+
+  /auth/login:
+    post:
+      summary: Login user
+      description: Authenticate user and return JWT token
+
+  /auth/register/student:
+    post:
+      summary: Register student
+      description: Create a new student account
+
+  /auth/register/company:
+    post:
+      summary: Register company
+      description: Create a new company account pending admin approval
+
+  /admin/stats:
+    get:
+      summary: Admin dashboard statistics
+
+  /admin/companies:
+    get:
+      summary: List all companies
+
+  /admin/drives:
+    get:
+      summary: List all placement drives
+
+  /company/create-drive:
+    post:
+      summary: Create placement drive
+
+  /company/my-drives/{company_id}:
+    get:
+      summary: Get drives created by company
+
+  /student/apply/{drive_id}:
+    post:
+      summary: Apply to placement drive
+
+  /student/my-applications/{student_id}:
+    get:
+      summary: Get student's application history

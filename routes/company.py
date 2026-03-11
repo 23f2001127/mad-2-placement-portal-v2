@@ -117,3 +117,4 @@ def get_company_export_status(task_id):
         return jsonify({"status": "failed"}), 500
     else:
         return jsonify({"status": "pending"}), 202
+

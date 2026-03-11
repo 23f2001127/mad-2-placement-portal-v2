@@ -96,3 +96,4 @@ def send_monthly_report():
         </ul>
         """
         mail.send(msg)
+

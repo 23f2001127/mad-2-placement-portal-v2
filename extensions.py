@@ -7,3 +7,4 @@ cache = Cache()
 
 #Initializing the mail extension
 mail = Mail()
+

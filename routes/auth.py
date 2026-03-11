@@ -92,3 +92,4 @@ def register_company():
     db.session.add(new_company)
     db.session.commit()
     return jsonify({"message": "Registration successful. Please wait for admin approval."}), 201
+
