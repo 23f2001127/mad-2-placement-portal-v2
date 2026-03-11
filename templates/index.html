@@ -19,7 +19,6 @@
             padding-top: 0 !important;
         }
         
-        /* Requirement 12: Force white text globally inside cards and tables */
         .text-white, h1, h2, h3, h4, h5, h6, label { color: #ffffff !important; }
         .card { background: rgba(0, 0, 0, 0.85) !important; backdrop-filter: blur(10px); border: 1px solid #555; }
         .table-dark, .table { background-color: rgba(0,0,0,0.6) !important; color: white !important; }
@@ -41,12 +40,12 @@
 
             <div v-if="showAbout" class="position-fixed top-50 start-50 translate-middle p-4 bg-dark rounded border border-secondary text-center shadow-lg" style="z-index: 3000; width: 350px;">
                 <h4 class="text-info mb-3 fw-bold">About Fischel</h4>
-                <p class="small text-white">Streamlining recruitment for students and companies. Connecting elite university talent with global opportunity.</p>
+                <p class="small text-white">Made by Antareep Ghosh - IITM BS - 23F2001127</p>
                 <button class="btn btn-sm btn-outline-light w-100 mt-2 fw-bold" @click="showAbout = false">Close</button>
             </div>
 
             <div v-if="!isDashboard" class="fixed-bottom bg-dark py-1">
-                <marquee class="text-white fw-bold">Welcome to Fischel - The Placement Simplification App</marquee>
+                <marquee class="text-white fw-bold">Welcome to Fischel - The Placement Simplification App. Register as Company or Student. Post Jobs. Apply to Jobs. Manage Applications Seamlessly.</marquee>
             </div>
         </div>
     </div>

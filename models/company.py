@@ -1,5 +1,7 @@
-# Database for Company details
+#Importing libraries and modules
 from . import db
+
+#Database schema for Company details
 class Company(db.Model):
     __tablename__='company'
     id=db.Column(db.Integer,primary_key=True)
@@ -10,7 +12,3 @@ class Company(db.Model):
     approved=db.Column(db.Boolean,default=False)
     drives=db.relationship('Drive',backref='company',lazy=True)
     status=db.Column(db.String(20),default="pending")
-
-
-
-

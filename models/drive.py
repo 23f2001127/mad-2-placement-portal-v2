@@ -1,6 +1,7 @@
-# --- drive.py ---
+#Importing libraries and modules
 from . import db
 
+#Database schema for Drive details
 class Drive(db.Model):
     __tablename__='drives'
     id=db.Column(db.Integer,primary_key=True)
@@ -13,6 +14,3 @@ class Drive(db.Model):
     deadline=db.Column(db.Date,nullable=False)
     description=db.Column(db.Text,nullable=True)
     status=db.Column(db.String(20),default="pending")
-    
-    # REMOVED: applications relationship
-    # You can still access applications via: drive_instance.all_applications

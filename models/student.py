@@ -1,6 +1,7 @@
-# --- student.py ---
+#Importing libraries and modules
 from . import db
 
+#Database schema for Student details
 class Student(db.Model):
     __tablename__='student'
     id=db.Column(db.Integer,primary_key=True)
@@ -13,6 +14,3 @@ class Student(db.Model):
     experience=db.Column(db.Integer,nullable=True)
     resume=db.Column(db.String(200),nullable=True)
     status=db.Column(db.String(20),default="active")
-    
-    # REMOVED: applications relationship
-    # You can still access applications via: student_instance.my_applications

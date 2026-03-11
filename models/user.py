@@ -1,5 +1,7 @@
-#Database for Users
+#Importing libraries and modules
 from . import db
+
+#Database schema for Users details
 class User(db.Model):
     __tablename__='user'
     id=db.Column(db.Integer,primary_key=True)
@@ -11,7 +13,3 @@ class User(db.Model):
     active=db.Column(db.Boolean,default=True)
     student=db.relationship('Student',backref='user',uselist=False)
     company=db.relationship('Company',backref='user',uselist=False)
-
-
-
-

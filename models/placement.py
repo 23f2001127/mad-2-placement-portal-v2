@@ -1,5 +1,7 @@
-# Database for Placement Details
+#Importing libraries and modules
 from . import db
+
+#Database schema for Placement details
 class Placement(db.Model):
     __tablename__='placement'
     id=db.Column(db.Integer,primary_key=True)
@@ -8,7 +10,3 @@ class Placement(db.Model):
     position=db.Column(db.String(100),nullable=False)
     salary=db.Column(db.Integer,nullable=False)
     joining_date=db.Column(db.Date,nullable=False)
-
-
-
-

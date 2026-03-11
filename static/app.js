@@ -1,10 +1,9 @@
-// --- 1. DEFINE ALL COMPONENTS ---
-
+//Home Page
 const LandingPage = {
     template: `
     <div class="d-flex flex-column align-items-center justify-content-center vh-100 text-center">
-        <h1 class="display-1 fw-bold text-white">Fischel</h1>
-        <p class="h4 mb-5 text-white">The Placement Simplification App</p>
+        <h1 class="display-1 fw-bold text-white">Fischel - Simplifying Placements</h1>
+        <p></p>
         <div class="d-grid gap-3 col-md-4">
             <router-link to="/register/company" class="btn btn-outline-light btn-lg fw-bold">Register as Company</router-link>
             <router-link to="/register/student" class="btn btn-outline-light btn-lg fw-bold">Register as Student</router-link>
@@ -13,6 +12,7 @@ const LandingPage = {
     </div>`
 };
 
+//Login Page
 const Login = {
     data() { return { username: '', password: '', message: '', isError: false } },
     template: `
@@ -25,7 +25,6 @@ const Login = {
                 <div class="mb-3 text-white"><label>Password</label><input v-model="password" type="password" class="form-control bg-dark text-white border-secondary" required></div>
                 <button class="btn btn-primary w-100 fw-bold">Login</button>
             </form>
-            
             <div class="text-center mt-4">
                 <p class="small mb-1 text-secondary text-white-50">Not yet registered?</p>
                 <div class="d-flex justify-content-center gap-2">
@@ -48,6 +47,7 @@ const Login = {
     }
 };
 
+//Student Registration Page
 const RegisterStudent = {
     data() { return { form: { name: '', email: '', username: '', password: '', course: '', department: '', graduation_year: 2026, cgpa: 0, skills: '' }, message: '', isError: false } },
     template: `
@@ -88,6 +88,7 @@ const RegisterStudent = {
     }
 };
 
+//Company Registration Page
 const RegisterCompany = {
     data() { return { form: { name: '', email: '', username: '', password: '', industry: '', location: '' }, message: '', isError: false } },
     template: `
@@ -121,6 +122,7 @@ const RegisterCompany = {
     }
 };
 
+//Dashboard Page for Admin
 const AdminDashboard = {
     data() {
         return {
@@ -145,17 +147,14 @@ const AdminDashboard = {
     template: `
     <div class="container-fluid pt-5 text-white">
         <div class="position-absolute top-0 end-0 p-3"><button @click="logout" class="btn btn-danger btn-sm px-4 shadow">Logout</button></div>
-
         <div v-if="currentView === 'default'" class="text-center vh-100 d-flex flex-column justify-content-center">
             <h1 class="display-3 fw-bold mb-4 text-white">Admin Dashboard</h1>
-            
             <div class="d-flex justify-content-center gap-4 bg-dark p-3 rounded border border-secondary mb-5 shadow mx-auto">
                 <span>Students: <strong>{{ stats.total_students }}</strong></span> | 
                 <span>Companies: <strong>{{ stats.total_companies }}</strong></span> |
                 <span>Drives: <strong>{{ stats.total_drives }}</strong></span> | 
                 <span>Applications: <strong>{{ stats.total_applications }}</strong></span>
             </div>
-
             <div class="d-grid gap-3 d-md-flex justify-content-center">
                 <button @click="loadCompanies" class="btn btn-outline-info px-4 fw-bold">Manage Companies</button>
                 <button @click="loadDrives" class="btn btn-outline-info px-4 fw-bold">Manage Drives</button>
@@ -163,7 +162,6 @@ const AdminDashboard = {
                 <button @click="loadApplications" class="btn btn-outline-info px-4 fw-bold">Manage Applications</button>
             </div>
         </div>
-
         <div v-if="currentView === 'history'" class="p-4 mt-4">
             <div class="d-flex justify-content-between mb-4"><h2 class="text-white">Student Application History</h2><button @click="currentView='students'" class="btn btn-secondary btn-sm">Back</button></div>
             <table class="table table-dark border-secondary">
@@ -174,7 +172,6 @@ const AdminDashboard = {
                 </tbody>
             </table>
         </div>
-
         <div v-if="currentView === 'drives'" class="p-4 mt-4">
              <div class="d-flex justify-content-between mb-4"><h2 class="text-white">Drive Management</h2><button @click="currentView='default'; searchQuery=''" class="btn btn-secondary btn-sm">Back</button></div>
              <h5 class="text-warning">Pending Approvals</h5>
@@ -201,7 +198,6 @@ const AdminDashboard = {
                 </tr></tbody>
              </table>
         </div>
-
         <div v-if="currentView === 'apps'" class="p-4 mt-4">
              <div class="d-flex justify-content-between mb-4"><h2 class="text-white">All Applications</h2><button @click="currentView='default'" class="btn btn-secondary btn-sm">Back</button></div>
              <table class="table table-dark border-secondary">
@@ -212,7 +208,6 @@ const AdminDashboard = {
                  </tr></tbody>
              </table>
         </div>
-
         <div v-if="currentView === 'students'" class="p-4 mt-4">
             <div class="d-flex justify-content-between mb-4"><h2 class="text-white">Student Management</h2><button @click="currentView='default'; searchQuery=''" class="btn btn-secondary btn-sm">Back</button></div>
             <input v-model="searchQuery" class="form-control mb-4 bg-dark text-white border-secondary" placeholder="Search by name, ID, or email...">
@@ -227,7 +222,6 @@ const AdminDashboard = {
                 </tr></tbody>
             </table>
         </div>
-
         <div v-if="currentView === 'companies'" class="p-4 mt-4">
             <div class="d-flex justify-content-between mb-4"><h2 class="text-white">Company Management</h2><button @click="currentView='default'; searchQuery=''" class="btn btn-secondary btn-sm">Back</button></div>
             <input v-model="searchQuery" class="form-control mb-4 bg-dark text-white border-secondary" placeholder="Search by name or industry...">
@@ -264,6 +258,7 @@ const AdminDashboard = {
     mounted() { this.fetchStats(); }
 };
 
+//Dashboard Page for Company
 const CompanyDashboard = {
     data() {
         return {
@@ -276,14 +271,12 @@ const CompanyDashboard = {
     template: `
     <div class="container-fluid pt-5 text-white">
         <div class="position-absolute top-0 end-0 p-3" style="z-index: 1050;"><button @click="logout" class="btn btn-danger btn-sm px-4 fw-bold shadow">Logout</button></div>
-
         <div v-if="company.status === 'pending'" class="text-center vh-100 d-flex flex-column justify-content-center">
             <div class="card p-5 mx-auto border-warning shadow-lg" style="max-width: 600px;">
                 <h2 class="text-warning">Registration Pending</h2>
                 <p class="mt-3 text-white">Your account is currently under review by the University Admin.</p>
             </div>
         </div>
-
         <div v-else-if="company.status === 'approved'" class="px-4">
             <div v-if="currentView === 'default'" class="text-center vh-100 d-flex flex-column justify-content-center">
                 <h1 class="display-3 fw-bold mb-4 text-white">Welcome {{ company.name }}!</h1>
@@ -296,7 +289,6 @@ const CompanyDashboard = {
                     <button @click="exportCSV" class="btn btn-outline-info px-4 fw-bold">Export Recruitment Data (CSV)</button>
                 </div>
             </div>
-
             <div v-if="currentView === 'details'" class="p-4 mt-4">
                  <div class="d-flex justify-content-between mb-4"><h2 class="text-white">Applicants: {{selectedDrive.title}}</h2><button @click="currentView='manage'" class="btn btn-secondary btn-sm">Back</button></div>
                  <table class="table table-dark table-hover border-secondary">
@@ -307,19 +299,16 @@ const CompanyDashboard = {
                         <td><span class="badge bg-secondary">{{a.status}}</span></td>
                         <td>
                             <button v-if="a.status==='applied'" @click="updateApp(a.id, 'shortlisted')" class="btn btn-primary btn-sm me-1">Shortlist</button>
-                            
                             <div v-if="a.status==='shortlisted'" class="d-flex flex-column gap-1">
                                 <input type="date" v-model="a.tempDate" class="form-control form-control-sm bg-dark text-white border-secondary" required>
                                 <button @click="scheduleInt(a.id, a.tempDate)" class="btn btn-info btn-sm">Set Date</button>
                             </div>
-
                             <button v-if="a.status==='interview'" @click="updateApp(a.id, 'offered')" class="btn btn-success btn-sm me-1">Offer</button>
                             <button v-if="a.status!=='rejected' && a.status!=='placed' && a.status!=='cancelled by admin' && a.status!=='shortlisted'" @click="rejectApp(a.id)" class="btn btn-danger btn-sm mt-1">Reject</button>
                         </td>
                     </tr></tbody>
                  </table>
             </div>
-
             <div v-if="currentView === 'manage'" class="p-4 mt-4">
                 <div class="d-flex justify-content-between mb-4"><h2 class="text-white">Job Posting History</h2><button @click="currentView='default'" class="btn btn-secondary btn-sm">Back</button></div>
                 <table class="table table-dark table-hover border-secondary">
@@ -334,7 +323,6 @@ const CompanyDashboard = {
                     </tr></tbody>
                 </table>
             </div>
-
             <div v-if="currentView === 'post'" class="card p-4 mx-auto mt-5 shadow" style="max-width: 800px;">
                 <div class="d-flex justify-content-between mb-4"><h3 class="text-white">Post a Placement Drive</h3><button @click="currentView='default'" class="btn btn-sm btn-secondary">Back</button></div>
                 <form @submit.prevent="handlePostDrive">
@@ -368,7 +356,6 @@ const CompanyDashboard = {
             this.fetchDashboard(); 
         },
         async rejectApp(id) { const f = prompt("Reason for rejection:"); if(f) this.updateApp(id, 'rejected', f); },
-        
         async scheduleInt(id, selectedDate) { 
             if(!selectedDate) {
                 alert("Please select a date from the calendar!");
@@ -376,26 +363,21 @@ const CompanyDashboard = {
             }
             this.updateApp(id, 'interview', '', selectedDate); 
         },
-
         async closeJob(id) { await fetch('/company/drive/close/'+id, {method:'POST'}); this.loadDrives(); },
         async handlePostDrive() { await fetch('/company/create-drive', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({...this.newDrive, company_id:this.company.company_id})}); this.currentView = 'default'; this.fetchDashboard(); },
-        
         async exportCSV() {
             try {
                 const res = await fetch('/company/export-csv/' + this.company.company_id, { method: 'POST' });
                 const data = await res.json();
                 alert(data.message); 
-                
                 const checkInterval = setInterval(async () => {
                     const statusRes = await fetch('/company/export-status/' + data.task_id);
                     const statusData = await statusRes.json();
-                    
                     if (statusData.status === 'completed') {
                         clearInterval(checkInterval);
                         alert("Company recruitment data export complete! Your download is starting.");
                         const fileUrl = '/static/downloads/export_company_' + this.company.company_id + '.csv';
                         const fileRes = await fetch(fileUrl);
-                        
                         if (fileRes.ok) {
                             const blob = await fileRes.blob();
                             const downloadUrl = window.URL.createObjectURL(blob);
@@ -421,6 +403,7 @@ const CompanyDashboard = {
     mounted() { this.fetchDashboard(); }
 };
 
+//Dashboard Page for Student
 const StudentDashboard = {
     data() {
         return {
@@ -438,7 +421,6 @@ const StudentDashboard = {
     template: `
     <div class="container-fluid pt-5 text-white">
         <div class="position-absolute top-0 end-0 p-3 no-print"><button @click="logout" class="btn btn-danger btn-sm shadow">Logout</button></div>
-
         <div v-if="dummyDoc" class="vh-100 d-flex flex-column align-items-center justify-content-center position-fixed top-0 start-0 w-100" style="background:rgba(0,0,0,0.95); z-index:2000;">
             <div id="printable-area" class="card p-5 text-center text-white border-light shadow-lg" style="max-width: 600px;">
                 <div class="mb-4">
@@ -447,20 +429,17 @@ const StudentDashboard = {
                 </div>
                 <p class="h5 mt-3 text-white">Dear <strong>{{student.name}}</strong>,</p>
                 <p class="my-4 text-white">{{dummyDoc.msg}}</p>
-                
                 <div class="bg-dark p-3 rounded border border-secondary mb-4 text-start">
                     <p class="mb-1 text-white"><strong>Company:</strong> {{dummyDoc.company}}</p>
                     <p class="mb-1 text-white"><strong>Position:</strong> {{dummyDoc.job}}</p>
                     <p class="mb-0 text-white"><strong>Package:</strong> {{dummyDoc.salary}} LPA</p>
                 </div>
-                
                 <div class="no-print mt-4 d-flex gap-3 justify-content-center">
                     <button @click="dummyDoc = null" class="btn btn-secondary px-4 fw-bold shadow">Close</button>
                     <button @click="downloadPDF" class="btn btn-success px-4 fw-bold shadow">Download PDF</button>
                 </div>
             </div>
         </div>
-
         <div v-if="currentView === 'default'" class="text-center vh-100 d-flex flex-column justify-content-center">
             <h1 class="display-3 fw-bold mb-4 text-white">Welcome {{ student.name }}!</h1>
             <div class="d-flex justify-content-center gap-4 bg-dark p-3 rounded border border-secondary mb-5 shadow mx-auto">
@@ -473,7 +452,6 @@ const StudentDashboard = {
                 <button @click="currentView = 'profile'" class="btn btn-outline-info px-4 fw-bold">Update Profile</button>
             </div>
         </div>
-
         <div v-if="currentView === 'browse'" class="p-4 mt-4">
             <div class="d-flex justify-content-between mb-4"><h2 class="text-white">Placement Drives</h2><button @click="currentView='default'; searchQuery=''" class="btn btn-secondary btn-sm">Back</button></div>
             <input v-model="searchQuery" class="form-control mb-4 bg-dark text-white border-secondary shadow-sm" placeholder="Search by company, role, or skills...">
@@ -491,7 +469,6 @@ const StudentDashboard = {
                 </div>
             </div></div>
         </div>
-
         <div v-if="currentView === 'status'" class="p-4 mt-4">
             <div class="d-flex justify-content-between mb-4"><h2 class="text-white">My Applications</h2><button @click="currentView='default'" class="btn btn-secondary btn-sm">Back</button></div>
             <div class="row"><div v-for="a in apps" class="col-md-6 mb-3" :key="a.id">
@@ -499,13 +476,10 @@ const StudentDashboard = {
                     <h4 class="mb-1 text-white">{{a.job_title}}</h4>
                     <p class="text-info mb-2 fw-bold">{{a.company_name}}</p>
                     <span :class="['badge mb-3', a.status==='rejected' || a.status==='cancelled by admin' ? 'bg-danger' : 'bg-primary']">{{a.status}}</span>
-                    
                     <p class="small mb-2 text-white"><strong>Role Details:</strong> {{a.desc}}</p>
                     <p class="small mb-3 text-white">Salary: <strong>{{a.salary}} LPA</strong> | Skills: <strong>{{a.skills}}</strong></p>
-                    
                     <div v-if="a.feedback" class="alert alert-warning p-2 small mt-2 fw-bold text-dark">Feedback: {{a.feedback}}</div>
                     <div v-if="a.interview_schedule" class="alert alert-info p-2 small mt-2 fw-bold text-dark">Interview: {{a.interview_schedule}}</div>
-                    
                     <div v-if="a.status === 'offered'" class="mt-3 d-flex gap-2">
                         <button @click="viewDoc('OFFER LETTER', 'We are delighted to extend you a formal offer.', a)" class="btn btn-info btn-sm fw-bold">View Offer</button>
                         <button @click="respondOffer(a.id, true)" class="btn btn-success btn-sm fw-bold">Accept</button>
@@ -517,7 +491,6 @@ const StudentDashboard = {
                 </div>
             </div></div>
         </div>
-
         <div v-if="currentView === 'profile'" class="card p-4 mx-auto mt-5 shadow" style="max-width: 650px;">
             <div class="d-flex justify-content-between mb-4">
                 <h3 class="text-white">Update Profile & Resume</h3>
@@ -534,7 +507,6 @@ const StudentDashboard = {
                     <div class="col-md-6 mb-2 text-white"><label>CGPA</label><input v-model="student.profile.cgpa" type="number" step="0.1" class="form-control bg-dark text-white border-secondary"></div>
                     <div class="col-md-6 mb-2 text-white"><label>Experience (Yrs)</label><input v-model="student.profile.exp" type="number" class="form-control bg-dark text-white border-secondary"></div>
                     <div class="col-12 mb-3 text-white"><label>Skills</label><input v-model="student.profile.skills" class="form-control bg-dark text-white border-secondary"></div>
-                    
                     <div class="col-12 mb-4 text-white">
                         <label class="text-warning mb-1">Upload Resume (PDF ONLY)</label>
                         <input type="file" @change="onFileChange" accept=".pdf" class="form-control bg-dark text-white border-secondary">
@@ -552,7 +524,6 @@ const StudentDashboard = {
         },
         async loadDrives() { const res = await fetch('/admin/drives'); const data = await res.json(); this.drives = data.approved; this.currentView = 'browse'; },
         async loadStatus() { const res = await fetch('/student/my-applications/'+this.student.student_id); this.apps = await res.json(); this.currentView = 'status'; },
-        
         onFileChange(e) { this.resumeFile = e.target.files[0]; },
         async saveProfile() {
             if(this.resumeFile) {
@@ -574,29 +545,22 @@ const StudentDashboard = {
             const data = await res.json(); alert(data.message); this.fetchDashboard(); 
         },
         viewDoc(title, msg, app) { this.dummyDoc = { title, msg, job: app.job_title, company: app.company_name, salary: app.salary }; },
-        
         downloadPDF() {
             window.print();
         },
-
         async exportCSV() {
             try {
                 const res = await fetch('/student/export-csv/' + this.student.student_id, { method: 'POST' });
                 const data = await res.json();
-                
                 alert(data.message); 
-                
                 const checkInterval = setInterval(async () => {
                     const statusRes = await fetch('/student/export-status/' + data.task_id);
                     const statusData = await statusRes.json();
-                    
                     if (statusData.status === 'completed') {
                         clearInterval(checkInterval); 
                         alert("Batch job complete! Downloading your CSV...");
-                        
                         const fileUrl = '/static/downloads/export_student_' + this.student.student_id + '.csv';
                         const fileRes = await fetch(fileUrl);
-                        
                         if (fileRes.ok) {
                             const blob = await fileRes.blob();
                             const downloadUrl = window.URL.createObjectURL(blob);
@@ -610,7 +574,6 @@ const StudentDashboard = {
                         } else {
                             alert("Error: File was generated but couldn't be fetched from the server.");
                         }
-
                     } else if (statusData.status === 'failed') {
                         clearInterval(checkInterval); 
                         alert("CSV Export failed. Please try again.");
@@ -620,15 +583,13 @@ const StudentDashboard = {
                 alert("Error connecting to the server.");
             }
         },
-        
         async respondOffer(id, accept) { await fetch('/student/offer-response/'+id, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({accept})}); this.loadStatus(); },
         logout() { localStorage.clear(); this.$router.push('/login'); }
     },
     mounted() { this.fetchDashboard(); }
 };
 
-// --- 2. ROUTER & APP SETUP ---
-
+//Defining Routes
 const routes = [
     { path: '/', component: LandingPage },
     { path: '/login', component: Login },
@@ -639,6 +600,7 @@ const routes = [
     { path: '/student-dashboard', component: StudentDashboard }
 ];
 
+//Setting up Vue App
 const router = VueRouter.createRouter({ history: VueRouter.createWebHashHistory(), routes });
 const app = Vue.createApp({
     data() { return { showAbout: false } },
