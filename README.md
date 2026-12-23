@@ -1,31 +1,47 @@
-# Fischel - Placement Portal Application
+# Fischel: Placement Portal
 
-Fischel is a placement portal web-application created to simplify company registrations, student registrations, arranging placement drives and applying for placements and managing placement and application data.
+A campus placement portal where companies post drives, students apply, and admins oversee the process. Built with Flask, SQLAlchemy, Celery and Redis, with a JavaScript front end.
 
-- Milestone 0 ---> Status: Complete ---> Progress: 5%
-- Milestone 1 ---> Status: Complete ---> Progress: 20%
-- Milestone 2 ---> Status: Complete ---> Progress: 30%
-- Milestone 3 ---> Status: Complete ---> Progress: 45%
-- Milestone 4 ---> Status: Complete ---> Progress: 60%
-- Milestone 5 ---> Status: Complete ---> Progress: 73%
-- Milestone 6 ---> Status: Complete ---> Progress: 85%
-- Milestone 7 ---> Status: Complete ---> Progress: 95%
-- Milestone 8 ---> Status: Complete ---> Progress: 100%
+![Fischel home page](docs/home.png)
 
-To run the app, follow these steps:
-- In a terminal run: `python3 -m venv venv`
-- Then open 3 more terminals
-- In all 4 terminals run: `source venv/bin/activate` 
-- In any one of the terminals run: `pip install -r requirements.txt`
-- In 1st terminal run: `sudo service redis-server start` and `redis-cli ping` 
-- In 2nd terminal run: `python app.py`
-- In 3rd terminal run: `celery -A app.celery worker --loglevel=info`
-- In 4th terminal run: `celery -A app.celery beat --loglevel=info`
-- To use the web app visit run: http://127.0.0.1:5000
-- To test automated emails visit run: http://localhost:5000/test-scheduled-jobs
+## Features
 
-Developed By:
-Antareep Ghosh
-IITM BS in Data Science
-23F2001127
+- **Students:** register, upload a resume, apply to drives, track applications and respond to offers.
+- **Companies:** create and close placement drives, review applicants and update their status.
+- **Admins:** approve companies and drives, manage students and view placement statistics.
+- **Background jobs:** daily reminder emails, a monthly report for the admin, and CSV exports.
+- **Caching:** Redis.
 
+## Run it locally
+
+You need Python 3 and a running Redis server.
+
+```bash
+python3 -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
+mkdir -p instance
+```
+
+To send email, set a Gmail address and an [app password](https://support.google.com/accounts/answer/185833). Never commit these.
+
+```bash
+export MAIL_USERNAME="you@gmail.com"
+export MAIL_PASSWORD="your-app-password"
+```
+
+Then run each of these in its own terminal, with the virtual environment active and the variables set:
+
+```bash
+python app.py
+celery -A app.celery worker --loglevel=info
+celery -A app.celery beat --loglevel=info
+```
+
+Open http://127.0.0.1:5000. A default admin is created on first run; its login is set at the bottom of `app.py`. Change it before using the app for anything real.
+
+To trigger the reminder and report emails by hand, visit http://localhost:5000/test-scheduled-jobs.
+
+The API is described in `api.yaml`, and the full write-up is in the project report PDF.
+
+Built by Antareep Ghosh for the IIT Madras BS in Data Science and Applications.
